@@ -257,7 +257,10 @@
   <div class="card-body">
     <div class="rtabs" id="circ-tabs">
       <button class="rtab active" data-type="2x1" onclick="selTab('circ',this)">
-        2×1<span class="rt-sub">2A / 1B</span><span class="rt-max">hasta 7 cm/colada</span>
+        2×1<span class="rt-sub">2A / 1B</span>
+      </button>
+      <button class="rtab" data-type="altos" onclick="selTab('circ',this)">
+        2×1<span class="rt-sub">altos esp.</span><span class="rt-max">hasta 7 cm/colada</span>
       </button>
       <button class="rtab" data-type="1x1" onclick="selTab('circ',this)">
         1×1<span class="rt-sub">A = B</span><span class="rt-max">máx 2,54 cm/capa</span>
@@ -271,6 +274,16 @@
       <div class="iwrap"><label>Espesor colada (cm)</label><input type="text" id="circ-e" placeholder="ej: 0,3" inputmode="decimal" value="0.3"/></div>
     </div>
     <div id="circ-nota" class="nota hidden">💡 Con <strong>1×1</strong> el espesor máximo por capa es <strong>2,54 cm</strong>. Si necesitás más, realizá varias capas.</div>
+    <div id="circ-altos-nota" class="nota hidden">💡 <strong>Altos espesores 100/33</strong> — Si pesás en gramos, por cada 100 g de componente A usá 33 g de componente B.</div>
+
+    <div class="slabel" style="margin-top:4px;margin-bottom:10px;">Objetos a encapsular</div>
+    <div class="ogrid" id="circ-obj-grid">
+      <button class="obtn active" data-d="0" onclick="selObjCirc(this)"><span class="ob-icon">✨</span><span class="ob-label">Solo pigmento</span><span class="ob-desc">Sin descuento</span></button>
+      <button class="obtn" data-d="5" onclick="selObjCirc(this)"><span class="ob-icon">🌸</span><span class="ob-label">Flores secas</span><span class="ob-desc">−5% vol.</span></button>
+      <button class="obtn" data-d="15" onclick="selObjCirc(this)"><span class="ob-icon">🃏</span><span class="ob-label">Cartas / Fichas</span><span class="ob-desc">−15% vol.</span></button>
+      <button class="obtn" data-d="20" onclick="selObjCirc(this)"><span class="ob-icon">🪵</span><span class="ob-label">Madera / Troncos</span><span class="ob-desc">−20% vol.</span></button>
+    </div>
+
     <button class="cbtn" onclick="calcCirc()">CALCULAR</button>
     <div id="circ-res" class="rbox hidden"></div>
   </div>
@@ -292,8 +305,8 @@
   </div>
   <div class="card-body">
     <div class="rtabs" id="canal-tabs">
-      <button class="rtab active" data-type="2x1" onclick="selTab('canal',this)">
-        2×1<span class="rt-sub">2A / 1B</span><span class="rt-max">hasta 7 cm/colada</span>
+      <button class="rtab active" data-type="altos" onclick="selTab('canal',this)">
+        2×1<span class="rt-sub">altos esp.</span><span class="rt-max">100/33 en gramos</span>
       </button>
       <button class="rtab" data-type="1x1" onclick="selTab('canal',this)">
         1×1<span class="rt-sub">A = B</span><span class="rt-max">máx 2,54 cm/capa</span>
@@ -306,6 +319,7 @@
     </div>
     <div class="ihint">1ª clase: 1,5 cm · 2ª clase: 1,5 cm</div>
     <div id="canal-nota" class="nota hidden">💡 Con <strong>1×1</strong> el máximo por capa es <strong>2,54 cm</strong>. Para el canal realizá en 2 coladas de 1,5 cm.</div>
+    <div id="canal-altos-nota" class="nota hidden">💡 <strong>Altos espesores 100/33</strong> — Si pesás en gramos, por cada 100 g de componente A usá 33 g de componente B.</div>
 
     <div class="slabel" style="margin-top:4px;margin-bottom:10px;">Objetos a encapsular</div>
     <div class="ogrid" id="obj-grid">
@@ -332,7 +346,7 @@
   <div class="card-body">
     <div class="rtabs" id="acab-tabs">
       <button class="rtab active" data-type="2x1" onclick="selTab('acab',this)">
-        2×1<span class="rt-sub">2A / 1B</span><span class="rt-max">hasta 7 cm/colada</span>
+        2×1<span class="rt-sub">2A / 1B</span>
       </button>
       <button class="rtab" data-type="1x1" onclick="selTab('acab',this)">
         1×1<span class="rt-sub">A = B</span><span class="rt-max">máx 2,54 cm/capa</span>
@@ -393,7 +407,7 @@
 <script>
 const DENS=1.1, CIRC=2*Math.PI*54;
 const rs={circ:'2x1',canal:'2x1',acab:'2x1'};
-let objD=0, phase=null, tLeft=0, tInt=null;
+let objD=0, objDCirc=0, phase=null, tLeft=0, tInt=null;
 const MEZCLA=300, VENTANA=2400;
 
 // ── Tabs ──
@@ -402,18 +416,28 @@ function selTab(sec,btn){
   btn.classList.add('active'); rs[sec]=btn.dataset.type;
   const n=document.getElementById(sec+'-nota');
   if(n) n.classList.toggle('hidden', btn.dataset.type!=='1x1');
+  // nota altos espesores
+  const na=document.getElementById(sec+'-altos-nota');
+  if(na) na.classList.toggle('hidden', btn.dataset.type!=='altos');
 }
 
-// ── Obj ──
+// ── Obj canal ──
 function selObj(btn){
-  document.querySelectorAll('.obtn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('#obj-grid .obtn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active'); objD=parseInt(btn.dataset.d);
+}
+
+// ── Obj circular ──
+function selObjCirc(btn){
+  document.querySelectorAll('#circ-obj-grid .obtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); objDCirc=parseInt(btn.dataset.d);
 }
 
 // ── Helpers ──
 function toNum(id){ const v=document.getElementById(id).value.replace(',','.').replace(/[^0-9.]/g,''); return parseFloat(v); }
 function comps(tot,type){
   if(type==='2x1'){const p=tot/3;return{a:p*2,b:p};}
+  if(type==='altos'){const p=tot/133;return{a:p*100,b:p*33};}
   if(type==='1x1'){return{a:tot/2,b:tot/2};}
   return{a:tot*0.6,b:tot*0.4};
 }
@@ -422,9 +446,19 @@ function fmtN(n){return n.toFixed(1).replace('.',',');}
 function fmtV(n){return n.toFixed(2).replace('.',',');}
 
 function stepsHTML(vol,tot){
+  const pesoParcial=vol*DENS;
   return `<div class="rstep"><div><div class="rs-l">Volumen</div><div class="rs-n">fórmula geométrica</div></div><div class="rs-v">${fmtV(vol)} cm³</div></div>
   <div class="rstep"><div><div class="rs-l">Mililitros</div><div class="rs-n">1 cm³ = 1 ml</div></div><div class="rs-v">${fmtV(vol)} ml</div></div>
-  <div class="rstep big"><div><div class="rs-l">Peso total</div><div class="rs-n">× densidad 1,1</div></div><div class="rs-v">${fmtN(tot)} g</div></div>`;
+  <div class="rstep"><div><div class="rs-l">Peso parcial</div><div class="rs-n">× densidad 1,1</div></div><div class="rs-v">${fmtN(pesoParcial)} g</div></div>
+  <div class="rstep big"><div><div class="rs-l">Peso total</div><div class="rs-n">a usar en la mezcla</div></div><div class="rs-v">${fmtN(tot)} g</div></div>`;
+}
+
+function stepsHTMLCanal(vol, pesoParcial, tot, descuento){
+  return `<div class="rstep"><div><div class="rs-l">Volumen</div><div class="rs-n">fórmula geométrica</div></div><div class="rs-v">${fmtV(vol)} cm³</div></div>
+  <div class="rstep"><div><div class="rs-l">Mililitros</div><div class="rs-n">1 cm³ = 1 ml</div></div><div class="rs-v">${fmtV(vol)} ml</div></div>
+  <div class="rstep"><div><div class="rs-l">Peso parcial</div><div class="rs-n">× densidad 1,1</div></div><div class="rs-v">${fmtN(pesoParcial)} g</div></div>
+  ${descuento > 0 ? `<div class="rstep"><div><div class="rs-l">Descuento por objeto</div><div class="rs-n">−${descuento}% sobre peso parcial</div></div><div class="rs-v">−${fmtN(pesoParcial * descuento / 100)} g</div></div>` : ''}
+  <div class="rstep big"><div><div class="rs-l">Peso total</div><div class="rs-n">a usar en la mezcla</div></div><div class="rs-v">${fmtN(tot)} g</div></div>`;
 }
 
 function compHTML(a,b,type){
@@ -444,23 +478,22 @@ function compHTML(a,b,type){
 function calcCirc(){
   const d=toNum('circ-d'), e=toNum('circ-e');
   if(!d||!e||d<=0||e<=0){alert('Completá diámetro y espesor.');return;}
-  const vol=Math.PI*(d/2)*(d/2)*e, tot=vol*DENS, type=rs.circ;
+  const vol=Math.PI*(d/2)*(d/2)*e, pesoParcial=vol*DENS, tot=pesoParcial*(1-objDCirc/100), type=rs.circ;
   const {a,b}=comps(tot,type);
   const el=document.getElementById('circ-res');
   el.classList.remove('hidden');
-  el.innerHTML=`<div class="rtitle">Circular · Ø${fmtV(d)} cm · esp ${fmtV(e)} cm</div>${stepsHTML(vol,tot)}${compHTML(a,b,type)}`;
+  el.innerHTML=`<div class="rtitle">Circular · Ø${fmtV(d)} cm · esp ${fmtV(e)} cm</div>${stepsHTMLCanal(vol,pesoParcial,tot,objDCirc)}${compHTML(a,b,type)}`;
   el.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 function calcCanal(){
   const l=toNum('canal-l'),a=toNum('canal-a'),e=toNum('canal-e');
   if(!l||!a||!e||l<=0||a<=0||e<=0){alert('Completá todas las medidas del canal.');return;}
-  const volB=l*a*e, volD=volB*(1-objD/100), tot=volD*DENS, type=rs.canal;
+  const volB=l*a*e, pesoParcial=volB*DENS, tot=pesoParcial*(1-objD/100), type=rs.canal;
   const {a:ca,b:cb}=comps(tot,type);
-  const dtag=objD>0?`<div class="dtag">🔻 Descuento ${objD}% por objeto → vol. ajustado: ${fmtV(volD)} cm³</div>`:'';
   const el=document.getElementById('canal-res');
   el.classList.remove('hidden');
-  el.innerHTML=`<div class="rtitle">Canal · ${fmtV(l)}×${fmtV(a)}×${fmtV(e)} cm</div>${stepsHTML(volD,tot)}${dtag}${compHTML(ca,cb,type)}`;
+  el.innerHTML=`<div class="rtitle">Canal · ${fmtV(l)}×${fmtV(a)}×${fmtV(e)} cm</div>${stepsHTMLCanal(volB,pesoParcial,tot,objD)}${compHTML(ca,cb,type)}`;
   el.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
